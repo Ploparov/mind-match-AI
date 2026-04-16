@@ -37,7 +37,7 @@ class MatcherService:
         results = index.query(
             vector=embedding[0].values,
             top_k=5,
-            filter={"question_no": question_no},
+            namespace=str(question_no),
             include_metadata=True
         )
         return results

@@ -46,7 +46,7 @@ def test_get_matches(mock_pinecone_settings):
     # Mock query response
     mock_query_response = {
         "matches": [
-            {"id": "1", "score": 0.9, "metadata": {"company_id": "A", "question_no": 1}}
+            {"id": "1", "score": 0.9, "metadata": {"company_id": "A"}}
         ]
     }
     mock_index.query.return_value = mock_query_response
@@ -56,5 +56,10 @@ def test_get_matches(mock_pinecone_settings):
     
     # Assertions
     mock_pc.inference.embed.assert_called_once()
-    mock_index.query.assert_called_once()
+    mock_index.query.assert_called_once_with(
+        vector=mock_values,
+        top_k=5,
+        namespace="1",
+        include_metadata=True
+    )
     assert results == mock_query_response

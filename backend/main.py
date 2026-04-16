@@ -1,13 +1,21 @@
 import json
+import logging
 from pathlib import Path
 from typing import List
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from models.question import Question
 from models.submission import Submission
 from services.matcher import MatcherService
 from services.reasoner import ReasonerService
 from collections import defaultdict
-from fastapi.middleware.cors import CORSMiddleware
+
+# Configure logging
+logging.basicConfig(
+    level=logging.DEBUG,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
 
 app = FastAPI(title="MindMatch AI Backend")
 
@@ -33,11 +41,16 @@ def get_questions():
 
 @app.post("/api/submit")
 async def submit_answers(submission: Submission):
+    logger.info(f"Received new submission from user: {submission.user_id}")
+    logger.debug(f"Submission payload:\n{json.dumps(submission.dict(), indent=2, ensure_ascii=False)}")
+
     # 1. Get Questions list to know categories
+    logger.info("Step 1: Fetching questions to determine categories.")
     questions = get_questions()
     q_map = {q["id"]: q for q in questions}
 
     # 2. Score Aggregation
+    logger.info("Step 2: Aggregating scores by querying Pinecone for each answer.")
     company_scores = defaultdict(float)
     company_metadata = {}
 
@@ -63,6 +76,7 @@ async def submit_answers(submission: Submission):
                 }
 
     # 3. Get Top 3 Companies
+    logger.info("Step 3: Calculating Top 3 matches based on aggregated scores.")
     sorted_companies = sorted(company_scores.items(), key=lambda x: x[1], reverse=True)[:3]
     top_matches = []
     for c_id, score in sorted_companies:
@@ -70,14 +84,22 @@ async def submit_answers(submission: Submission):
             **company_metadata[c_id],
             "total_score": score
         })
+    logger.info(f"Top 3 companies identified: {[c['company_name'] for c in top_matches]}")
 
     # 4. AI Reasoning
+    logger.info("Step 4: Generating reasoning with Gemini AI.")
     reasoning = ReasonerService.generate_reasoning(
         user_answers=[a.dict() for a in submission.answers],
         matched_companies=top_matches
     )
+    logger.info("Reasoning generated successfully.")
 
-    return {
+    response_data = {
         "top_matches": top_matches,
         "reasoning": reasoning
     }
+
+    logger.info(f"Submission processing complete for user: {submission.user_id}")
+    logger.debug(f"Response payload:\n{json.dumps(response_data, indent=2, ensure_ascii=False)}")
+
+    return response_data

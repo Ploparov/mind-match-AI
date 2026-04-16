@@ -6,6 +6,8 @@ import { fetchQuestions, submitAnswers } from "@/lib/api";
 import { Hero } from "@/components/landing/Hero";
 import { Stats } from "@/components/landing/Stats";
 import { motion, AnimatePresence } from "framer-motion";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 export default function Home() {
   const { 
@@ -277,8 +279,10 @@ export default function Home() {
                     </div>
                     <h3 className="text-2xl lg:text-3xl font-bold tracking-tight">ทำไมบริษัทเหล่านี้ถึงเหมาะกับคุณ?</h3>
                   </div>
-                  <div className="text-gray-300 leading-[1.8] text-lg lg:text-xl whitespace-pre-wrap font-medium">
-                    {result.reasoning}
+                  <div className="text-gray-300 leading-[1.8] text-lg lg:text-xl font-medium prose prose-invert max-w-none prose-p:leading-relaxed prose-pre:bg-navy-light prose-pre:border prose-pre:border-gray-800">
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                      {result.reasoning}
+                    </ReactMarkdown>
                   </div>
                 </div>
                 <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-aiorme-red/5 rounded-full blur-[120px] -mr-64 -mt-64" />

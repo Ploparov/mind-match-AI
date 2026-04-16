@@ -1,15 +1,30 @@
-from pinecone import Pinecone
-from config import settings
-
-# Initialize Pinecone
-pc = Pinecone(api_key=settings.pinecone_api_key)
-index = pc.Index(settings.pinecone_index_name)
-
 class MatcherService:
-    @staticmethod
-    def get_matches(question_no: int, answer_text: str, category: str):
+    _pc = None
+    _index = None
+
+    @classmethod
+    def get_client(cls):
+        if cls._pc is None:
+            from pinecone import Pinecone
+            from config import settings
+            cls._pc = Pinecone(api_key=settings.pinecone_api_key)
+        return cls._pc
+
+    @classmethod
+    def get_index(cls):
+        if cls._index is None:
+            from config import settings
+            pc = cls.get_client()
+            cls._index = pc.Index(settings.pinecone_index_name)
+        return cls._index
+
+    @classmethod
+    def get_matches(cls, question_no: int, answer_text: str, category: str):
         # Prefix Padding Strategy for Thai text
         query_text = f"Perspective on {category}: {answer_text}"
+        
+        pc = cls.get_client()
+        index = cls.get_index()
         
         # Use Pinecone Inference API to embed and search in one go if possible, 
         # or embed first then search.

@@ -7,8 +7,17 @@ from models.submission import Submission
 from services.matcher import MatcherService
 from services.reasoner import ReasonerService
 from collections import defaultdict
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(title="MindMatch AI Backend")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 BASE_DIR = Path(__file__).resolve().parent
 QUESTIONS_PATH = BASE_DIR / "data" / "questions.json"

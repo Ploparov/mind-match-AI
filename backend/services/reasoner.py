@@ -3,7 +3,7 @@ from config import settings
 
 # Configure Gemini
 genai.configure(api_key=settings.google_api_key)
-model = genai.GenerativeModel('gemini-1.5-pro')
+model = genai.GenerativeModel(settings.google_ai_model)
 
 class ReasonerService:
     @staticmethod

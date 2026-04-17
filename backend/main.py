@@ -83,11 +83,11 @@ async def submit_answers(submission: Submission):
                 }
 
     # 3. Get Top 3 Companies
-    logger.info("Step 3: Calculating Top 3 matches based on aggregated scores.")
+    logger.info(f"Step 3: Calculating Top {settings.llm_top_n} matches based on aggregated scores.")
     for c_id, total_score in company_scores.items():
         logger.debug(f"Total Aggregated Score for {company_metadata[c_id]['company_name']}: {total_score:.4f}")
 
-    sorted_companies = sorted(company_scores.items(), key=lambda x: x[1], reverse=True)[:3]
+    sorted_companies = sorted(company_scores.items(), key=lambda x: x[1], reverse=True)[:settings.llm_top_n]
     top_matches = []
     for c_id, score in sorted_companies:
         top_matches.append({

@@ -23,6 +23,7 @@ class MatcherService:
         # Prefix Padding Strategy for Thai text
         query_text = f"Perspective on {category}: {answer_text}"
         
+        from config import settings
         pc = cls.get_client()
         index = cls.get_index()
         
@@ -36,7 +37,7 @@ class MatcherService:
         
         results = index.query(
             vector=embedding[0].values,
-            top_k=5,
+            top_k=settings.pinecone_top_k,
             namespace=str(question_no),
             include_metadata=True
         )

@@ -1,6 +1,6 @@
 # MindMatch AI (Backend)
 
-This is the FastAPI backend for the MindMatch AI platform. It handles semantic search via Pinecone and reasoning via Gemini AI.
+This is the FastAPI backend for the MindMatch AI platform. It handles semantic search via Pinecone and delegates final selection and reasoning to Gemini AI.
 
 ## 🛠️ Setup
 
@@ -12,12 +12,9 @@ This is the FastAPI backend for the MindMatch AI platform. It handles semantic s
 2. **Environment Variables:**
    Create a `.env` file based on `.env.example`:
    ```env
-   PINECONE_API_KEY=...
-   PINECONE_INDEX_NAME=...
-   GOOGLE_API_KEY=...
-   GOOGLE_AI_MODEL=gemini-1.5-pro
-   PINECONE_TOP_K=5
-   LLM_TOP_N=3
+   PINECONE_API_KEY=your_pinecone_key
+   PINECONE_INDEX_NAME=mindmatch-index
+   GOOGLE_API_KEY=your_gemini_key
    ```
 
 3. **Seeding & Mocking Data:**
@@ -34,23 +31,19 @@ This is the FastAPI backend for the MindMatch AI platform. It handles semantic s
 
 - **`GET /health`**: System health check.
 - **`GET /api/questions`**: Returns the 10 matching questions.
-- **`POST /api/submit`**: Submit answers and get matches.
+- **`POST /api/submit`**: Submit answers and get AI-selected matches.
 
 ## 🧠 Technical Strategy
 
 ### Vector Search & Embedding
 - **Model:** `multilingual-e5-large` (via Pinecone Inference).
 - **Dimensions:** 1024.
-- **Prefix Padding:** To optimize Thai language search for short answers, we use the prefix:  
-  `Perspective on [Category]: [Answer]`
 - **Context Isolation:** We use **10 separate Namespaces** in Pinecone (numbered "1" to "10").
 
-### Scoring Logic
-- **Metric:** Cosine Similarity.
-- **Aggregation:** Total Score = Sum of similarity scores from all 10 questions.
-- **Ranking:** 
-    - Fetches `PINECONE_TOP_K` matches per question.
-    - Returns the `LLM_TOP_N` companies with the highest aggregated scores for AI analysis.
+### AI-Driven Selection
+Instead of a simple mathematical sort, the backend uses a two-stage approach:
+1. **Candidate Retrieval:** Fetches the top-scoring companies from Pinecone across all 10 questions.
+2. **AI Selection (Gemini 1.5 Pro):** Gemini analyzes the user's detailed answers against the candidates' culture data and selects the final Top N matches, providing deep, personalized reasoning and an overall profile analysis in structured JSON.
 
 ## 🧪 Testing
 ```bash

@@ -244,44 +244,54 @@ export default function Home() {
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: i * 0.1 }}
-                    className="group bg-navy-light/50 border border-gray-800 rounded-3xl p-8 lg:p-10 flex flex-col md:flex-row justify-between items-start md:items-center hover:border-aiorme-red/50 transition-all shadow-xl hover:shadow-aiorme-red/5"
+                    className="group bg-navy-light/50 border border-gray-800 rounded-3xl p-8 lg:p-10 flex flex-col hover:border-aiorme-red/50 transition-all shadow-xl hover:shadow-aiorme-red/5"
                   >
-                    <div className="space-y-2">
-                      <div>
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between w-full">
                         <div className="flex items-center gap-3">
                           <span className="bg-aiorme-red text-white text-xs font-black w-6 h-6 rounded-full flex items-center justify-center">
                             {i + 1}
                           </span>
                           <div className="text-aiorme-red font-black text-sm uppercase tracking-widest">BEST MATCH</div>
                         </div>
-                        <h3 className="text-3xl lg:text-4xl font-black mt-2">{match.company_name}</h3>
-                        <p className="text-gray-500 font-medium">Ref ID: {match.company_id}</p>
+                        <p className="text-gray-500 font-medium text-xs">Ref ID: {match.company_id}</p>
                       </div>
-                      </motion.div>
+                      <h3 className="text-3xl lg:text-4xl font-black mt-2">{match.company_name}</h3>
+                      
+                      <div className="text-gray-300 leading-relaxed text-lg border-t border-gray-800 pt-6 mt-4">
+                        <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                          {match.reasoning}
+                        </ReactMarkdown>
+                      </div>
+                    </div>
+                  </motion.div>
+                ))}
               </div>
 
-              <motion.div 
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 }}
-                className="bg-navy-light border-2 border-aiorme-red/20 rounded-[40px] p-8 lg:p-16 relative overflow-hidden shadow-2xl"
-              >
-                <div className="relative z-10">
-                  <div className="flex items-center gap-4 mb-8">
-                    <div className="w-12 h-12 bg-aiorme-red rounded-2xl flex items-center justify-center text-2xl shadow-lg shadow-aiorme-red/40">
-                      🤖
+              {result.overall_analysis && (
+                <motion.div 
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.4 }}
+                  className="bg-navy-light border-2 border-aiorme-red/20 rounded-[40px] p-8 lg:p-16 relative overflow-hidden shadow-2xl"
+                >
+                  <div className="relative z-10">
+                    <div className="flex items-center gap-4 mb-8">
+                      <div className="w-12 h-12 bg-aiorme-red rounded-2xl flex items-center justify-center text-2xl shadow-lg shadow-aiorme-red/40">
+                        🧠
+                      </div>
+                      <h3 className="text-2xl lg:text-3xl font-bold tracking-tight">สรุปภาพรวมตัวตนของคุณ</h3>
                     </div>
-                    <h3 className="text-2xl lg:text-3xl font-bold tracking-tight">ทำไมบริษัทเหล่านี้ถึงเหมาะกับคุณ?</h3>
+                    <div className="text-gray-300 leading-[1.8] text-lg lg:text-xl font-medium prose prose-invert max-w-none prose-p:leading-relaxed">
+                      <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                        {result.overall_analysis}
+                      </ReactMarkdown>
+                    </div>
                   </div>
-                  <div className="text-gray-300 leading-[1.8] text-lg lg:text-xl font-medium prose prose-invert max-w-none prose-p:leading-relaxed prose-pre:bg-navy-light prose-pre:border prose-pre:border-gray-800">
-                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                      {result.reasoning}
-                    </ReactMarkdown>
-                  </div>
-                </div>
-                <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-aiorme-red/5 rounded-full blur-[120px] -mr-64 -mt-64" />
-                <div className="absolute bottom-0 left-0 w-64 h-64 bg-aiorme-orange/5 rounded-full blur-[80px] -ml-32 -mb-32" />
-              </motion.div>
+                  <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-aiorme-red/5 rounded-full blur-[120px] -mr-64 -mt-64" />
+                  <div className="absolute bottom-0 left-0 w-64 h-64 bg-aiorme-orange/5 rounded-full blur-[80px] -ml-32 -mb-32" />
+                </motion.div>
+              )}
 
               <div className="text-center pt-10 space-y-6">
                 <button 

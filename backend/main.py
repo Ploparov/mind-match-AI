@@ -85,40 +85,50 @@ async def submit_answers(submission: Submission):
             company_scores[c_id] += score
             # Store metadata for the company if not already stored
             if c_id not in company_metadata:
-                company_metadata[c_id] = {"company_name": c_name, "company_id": c_id}
+                company_metadata[c_id] = {
+                    "company_name": c_name, 
+                    "company_id": c_id,
+                    "culture_samples": []
+                }
+            
+            # Add answer sample for AI context (limit to avoid too much context)
+            if len(company_metadata[c_id]["culture_samples"]) < 5:
+                original_text = match.metadata.get("original_text", "")
+                if original_text:
+                    company_metadata[c_id]["culture_samples"].append(original_text)
 
     # 3. Get Top 3 Companies
-    logger.info(
-        f"Step 3: Calculating Top {settings.llm_top_n} matches based on aggregated scores."
-    )
-    for c_id, total_score in company_scores.items():
-        logger.debug(
-            f"Total Aggregated Score for {company_metadata[c_id]['company_name']}: {total_score:.4f}"
-        )
+    # 3. Prepare Candidates for AI Selection
+    logger.info(f"Step 3: Preparing candidates for AI selection. (Pool size: {len(company_scores)})")
 
-    sorted_companies = sorted(company_scores.items(), key=lambda x: x[1], reverse=True)[
-        : settings.llm_top_n
-    ]
-    top_matches = []
-    for c_id, score in sorted_companies:
-        top_matches.append({**company_metadata[c_id], "total_score": score})
-    logger.info(
-        f"Top 3 companies identified: {[c['company_name'] for c in top_matches]}"
-    )
+    # Send up to 10 top scoring companies as candidates for the AI to choose from
+    sorted_candidates = sorted(company_scores.items(), key=lambda x: x[1], reverse=True)[:10]
+    candidate_data = []
+    for c_id, score in sorted_candidates:
+        candidate_data.append({
+            **company_metadata[c_id],
+            "pinecone_score": score
+        })
 
-    # 4. AI Reasoning
-    logger.info("Step 4: Generating reasoning with Gemini AI.")
-    reasoning = ReasonerService.generate_reasoning(
+    # 4. AI Selection & Reasoning
+    logger.info("Step 4: Delegating final selection and reasoning to Gemini AI.")
+    ai_result = ReasonerService.select_and_analyze(
         user_answers=[a.dict() for a in submission.answers],
-        matched_companies=top_matches,
+        candidates=candidate_data,
+        top_n=settings.llm_top_n
     )
-    logger.info("Reasoning generated successfully.")
+    logger.info("Selection and reasoning complete.")
 
-    response_data = {"top_matches": top_matches, "reasoning": reasoning}
+    response_data = {
+        "top_matches": ai_result.get("selected_matches", []),
+        "overall_analysis": ai_result.get("overall_analysis", ""),
+        "session_id": submission.user_id
+    }
 
     logger.info(f"Submission processing complete for user: {submission.user_id}")
-    logger.debug(
-        f"Response payload:\n{json.dumps(response_data, indent=2, ensure_ascii=False)}"
+    logger.debug(f"Response payload:\n{json.dumps(response_data, indent=2, ensure_ascii=False)}")
+
+    return response_data
     )
 
     return response_data

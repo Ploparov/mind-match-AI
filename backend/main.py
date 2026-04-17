@@ -59,24 +59,34 @@ async def submit_answers(submission: Submission):
         if not q_info: continue
         
         # Search Pinecone for this specific answer
+        logger.debug(f"Querying Pinecone for Question {answer.question_no} (Namespace: {answer.question_no})")
         matches = MatcherService.get_matches(
             question_no=answer.question_no,
             answer_text=answer.text,
             category=q_info["category"]
         )
         
+        logger.debug(f"Matches for Q{answer.question_no}:")
         for match in matches.matches:
             c_id = match.metadata["company_id"]
-            company_scores[c_id] += match.score
+            c_name = match.metadata.get("company_name", "Unknown Company")
+            score = match.score
+            
+            logger.debug(f"  - {c_name} ({c_id}): {score:.4f}")
+            
+            company_scores[c_id] += score
             # Store metadata for the company if not already stored
             if c_id not in company_metadata:
                 company_metadata[c_id] = {
-                    "company_name": match.metadata.get("company_name", "Unknown Company"),
+                    "company_name": c_name,
                     "company_id": c_id
                 }
 
     # 3. Get Top 3 Companies
     logger.info("Step 3: Calculating Top 3 matches based on aggregated scores.")
+    for c_id, total_score in company_scores.items():
+        logger.debug(f"Total Aggregated Score for {company_metadata[c_id]['company_name']}: {total_score:.4f}")
+
     sorted_companies = sorted(company_scores.items(), key=lambda x: x[1], reverse=True)[:3]
     top_matches = []
     for c_id, score in sorted_companies:

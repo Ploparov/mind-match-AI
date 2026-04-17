@@ -1,54 +1,55 @@
-รายละเอียดทางเทคนิค: การจัดการ Chunk และ Embedding สำหรับภาษาไทย
+# MindMatch AI: Final Technical Specifications
 
-เพื่อให้ระบบ Match งานด้วยทัศนคติมีความแม่นยำสูงสุด แม้ผู้ใช้จะตอบสั้นหรือยาวต่างกัน นี่คือแนวทางการตั้งค่าระบบ
+เอกสารสรุปสถาปัตยกรรมทางเทคนิคสำหรับระบบจับคู่ทัศนคติงานด้วย AI (FastAPI + Next.js + Pinecone)
 
-1. ข้อมูลเฉพาะของ Embedding Model
+## 1. Stack เทคโนโลยี
+- **Frontend:** Next.js 14+, Tailwind CSS, shadcn/ui
+- **State Management:** Zustand (พร้อม Persist Middleware สำหรับ LocalStorage)
+- **Backend:** FastAPI (Python 3.9+)
+- **Vector Database:** Pinecone (Serverless)
+- **Embedding:** Pinecone Inference API (`multilingual-e5-large`)
+- **Reasoning AI:** Google Generative AI (Gemini 1.5 Pro/Flash)
 
-Model: multilingual-e5-large (ผ่าน Pinecone Inference)
+## 2. โครงสร้าง API และการรับ-ส่งข้อมูล
 
-Max Input Length: 512 Tokens
-
-Vector Dimension: 1024 (ให้ความละเอียดสูงมากในการแยกแยะความหมาย)
-
-2. การจัดการ Chunk (Chunking Strategy)
-
-ในโปรเจคนี้เราจะใช้กลยุทธ์ "Atomic Response Chunking" (1 คำตอบ = 1 Chunk) โดยมีรายละเอียดการควบคุมดังนี้:
-
-ก. การควบคุมความยาว (Length Control)
-
-Minimum: ควรมีอย่างน้อย 3-5 คำ เพื่อให้ระบบคำนวณความหมายได้ (ถ้าสั้นกว่านั้น ระบบควรแสดง UI แนะนำให้พิมพ์เพิ่ม)
-
-Maximum: จำกัดที่ 1,000 ตัวอักษร (ประมาณ 200-300 tokens) ซึ่งครอบคลุมการตอบคำถามทั่วไป และไม่เกินขีดจำกัดของโมเดล
-
-ข. การแก้ปัญหา "ตอบสั้นแล้วคะแนนต่ำ" (Short Answer Optimization)
-
-หากผู้ใช้ตอบสั้น เช่น "เน้นผลลัพธ์" คะแนน Similarity อาจจะกว้างเกินไป วิธีแก้คือการใช้ Prefix Padding ก่อนส่งให้ Pinecone:
-
-โครงสร้าง Chunk ที่ส่งให้ Pinecone:
-
-query: คำตอบสำหรับคำถาม [หัวข้อคำถาม]: [คำตอบจริงของผู้ใช้]
-
-การใส่ชื่อหัวข้อคำถามเข้าไปด้วย จะช่วยให้ Vector มีน้ำหนัก (Weight) ของบริบทมากขึ้น ทำให้คะแนนไม่แกว่งเมื่อเทียบกับคำตอบสั้นๆ ของคนอื่น
-
-3. การตั้งค่าใน Pinecone (Index Configuration)
-
-เพื่อให้การ Search "ข้อต่อข้อ" แม่นยำที่สุด เราจะใช้ระบบ Metadata Filtering แทนการรวมทุกอย่างไว้ในที่เดียว:
-
-// ตัวอย่าง Metadata ที่ต้องเก็บพร้อมกับ Vector
+### Endpoint 1: GET /api/questions
+ดึงชุดคำถามมาตรฐาน 10 ข้อ
+**Response:**
+```json
 {
-  "company_id": "CPN_001",
-  "question_no": 1,         // สำคัญมาก: ใช้ Filter เพื่อ Search เฉพาะข้อที่ตรงกัน
-  "original_text": "...",    // เก็บข้อความดิบไว้ให้ AI สรุปตอนท้าย
-  "category": "Teamwork"     // หมวดหมู่ของคำถาม
+  "questions": [
+    { "id": 1, "text": "...", "category": "Work Ethics", "bubbles": ["...", "..."] },
+    ...
+  ]
 }
+```
 
+### Endpoint 2: POST /api/submit
+รับคำตอบ 10 ข้อ และประมวลผล Matching
+**Request:**
+```json
+{
+  "user_id": "session-uuid",
+  "answers": [
+    { "question_no": 1, "text": "..." },
+    ...
+  ]
+}
+```
 
-4. มาตรวัดความแม่นยำ (Thresholds)
+### Backend Logic (Aggregation):
+1. **Loop 1-10:** ส่งคำตอบแต่ละข้อไปที่ Pinecone โดยกำหนด `namespace` ให้ตรงกับ `question_no`
+2. **Score Aggregation:** รวมคะแนน Cosine Similarity จากทุก Namespace สำหรับแต่ละบริษัท
+3. **Ranking:** คัดเลือกบริษัทที่มีคะแนนรวมสูงสุด 3 อันดับแรก
+4. **AI Reasoning:** ส่งคำตอบผู้ใช้และข้อมูลบริษัทที่ Match ให้ Gemini สรุปผลด้วย Markdown
 
-High Match: Score > 0.85 (ทัศนคติตรงกันมาก)
+## 3. กลยุทธ์การจัดการข้อมูล
+- **Namespaces:** ใช้ Namespace 1 ถึง 10 ใน Pinecone เพื่อแยกข้อมูลคำตอบของแต่ละคำถามอย่างเด็ดขาด เพิ่มความแม่นยำในการค้นหา
+- **Prefix Padding:** เพิ่ม Prefix ก่อนทำ Embedding เพื่อเพิ่มบริบทให้กับภาษาไทย:
+  `Perspective on [Category]: [Answer]`
+- **CORS:** Backend เปิดการอนุญาต Cross-Origin สำหรับการดึงข้อมูลจาก Frontend
 
-Potential Match: Score 0.70 - 0.84 (ไปในแนวทางเดียวกัน)
-
-Low Match: Score < 0.70 (มุมมองต่างกัน)
-
-หมายเหตุ: ค่าคะแนนของโมเดล E5 มักจะค่อนข้างสูง (0.7-0.9) ดังนั้นเราควรใช้การจัดอันดับ (Ranking) เป็นหลัก มากกว่าการดูแค่คะแนนดิบ
+## 4. มาตรวัดความแม่นยำ
+- **Vector Dimension:** 1024 (E5-large)
+- **Similarity Metric:** Cosine Similarity
+- **Scoring Logic:** ผลรวมของความคล้ายคลึงจากคำถามทั้ง 10 ข้อ

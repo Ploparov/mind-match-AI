@@ -19,7 +19,8 @@ This is the FastAPI backend for the MindMatch AI platform. It handles semantic s
 
 3. **Seeding & Mocking Data:**
    To test the matching with custom companies and answers:
-   - Open `scripts/seed_pinecone.py`.
+   - **Questions & Bubbles:** Open `data/questions.json` to modify the 10 survey questions and their suggested choice bubbles.
+   - **Company Data:** Open `scripts/seed_pinecone.py`.
    - Modify the `companies` list to add/remove organizations.
    - Update the `questions` list with "ideal answers" for each company.
    - Run the script to upsert data to Pinecone:

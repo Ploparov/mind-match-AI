@@ -42,23 +42,24 @@ Rating Guide:
 Language: Always reason and analyze in Thai. Be professional, friendly, and encouraging.
 """
 
-class ReasonerService:
     @staticmethod
     def select_and_analyze(user_answers: list, candidates: list, top_n: int):
         """
         Gemini selects the best companies from a pool of candidates and provides reasoning.
         """
-        prompt = (
+        full_prompt = (
+            f"{SYSTEM_PROMPT.format(top_n=top_n)}\n\n"
+            f"--- DATA TO ANALYZE ---\n"
             f"User Answers: {json.dumps(user_answers, ensure_ascii=False)}\n\n"
-            f"Candidate Companies (with their culture data): {json.dumps(candidates, ensure_ascii=False)}\n\n"
-            f"Select the best {top_n} matches."
+            f"Candidate Companies: {json.dumps(candidates, ensure_ascii=False)}\n\n"
+            f"--- END OF DATA ---\n"
+            f"Please select the best {top_n} matches and output the JSON."
         )
         
-        response = model.generate_content([
-            {"role": "user", "parts": [SYSTEM_PROMPT.format(top_n=top_n), prompt]}
-        ])
+        response = model.generate_content(full_prompt)
         
         try:
+            # The SDK's response.text contains the raw string
             return json.loads(response.text)
         except json.JSONDecodeError:
             # Fallback if AI fails to return valid JSON

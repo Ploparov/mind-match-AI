@@ -247,23 +247,17 @@ export default function Home() {
                     className="group bg-navy-light/50 border border-gray-800 rounded-3xl p-8 lg:p-10 flex flex-col md:flex-row justify-between items-start md:items-center hover:border-aiorme-red/50 transition-all shadow-xl hover:shadow-aiorme-red/5"
                   >
                     <div className="space-y-2">
-                      <div className="flex items-center gap-3">
-                        <span className="bg-aiorme-red text-white text-xs font-black w-6 h-6 rounded-full flex items-center justify-center">
-                          {i + 1}
-                        </span>
-                        <div className="text-aiorme-red font-black text-sm uppercase tracking-widest">BEST MATCH</div>
+                      <div>
+                        <div className="flex items-center gap-3">
+                          <span className="bg-aiorme-red text-white text-xs font-black w-6 h-6 rounded-full flex items-center justify-center">
+                            {i + 1}
+                          </span>
+                          <div className="text-aiorme-red font-black text-sm uppercase tracking-widest">BEST MATCH</div>
+                        </div>
+                        <h3 className="text-3xl lg:text-4xl font-black mt-2">{match.company_name}</h3>
+                        <p className="text-gray-500 font-medium">Ref ID: {match.company_id}</p>
                       </div>
-                      <h3 className="text-3xl lg:text-4xl font-black">{match.company_name}</h3>
-                      <p className="text-gray-500 font-medium">Ref ID: {match.company_id}</p>
-                    </div>
-                    <div className="mt-6 md:mt-0 text-left md:text-right">
-                      <div className="text-5xl lg:text-6xl font-black text-aiorme-cyan tabular-nums">
-                        {(match.total_score * 10).toFixed(1)}%
-                      </div>
-                      <div className="text-xs text-gray-500 font-bold uppercase tracking-[0.2em] mt-2">Perspective Alignment</div>
-                    </div>
-                  </motion.div>
-                ))}
+                      </motion.div>
               </div>
 
               <motion.div 

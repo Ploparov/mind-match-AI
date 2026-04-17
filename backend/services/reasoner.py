@@ -42,6 +42,7 @@ Rating Guide:
 Language: Always reason and analyze in Thai. Be professional, friendly, and encouraging.
 """
 
+class ReasonerService:
     @staticmethod
     def select_and_analyze(user_answers: list, candidates: list, top_n: int):
         """

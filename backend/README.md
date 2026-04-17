@@ -30,18 +30,21 @@ This is the FastAPI backend for the MindMatch AI platform. It handles semantic s
 - **`GET /api/questions`**: Returns the 10 matching questions.
 - **`POST /api/submit`**: Submit answers and get matches.
 
-## 🧪 Testing
+## 🧠 Technical Strategy
 
-Run unit tests using Pytest:
+### Vector Search & Embedding
+- **Model:** `multilingual-e5-large` (via Pinecone Inference).
+- **Dimensions:** 1024.
+- **Prefix Padding:** To optimize Thai language search for short answers, we use the prefix:  
+  `Perspective on [Category]: [Answer]`
+- **Context Isolation:** We use **10 separate Namespaces** in Pinecone (numbered "1" to "10"). This ensures that a user's answer to "Teamwork" is only compared against companies' "Teamwork" values.
+
+### Scoring Logic
+- **Metric:** Cosine Similarity.
+- **Aggregation:** Total Score = Sum of similarity scores from all 10 questions.
+- **Ranking:** Returns the Top 3 companies with the highest aggregated scores.
+
+## 🧪 Testing
 ```bash
 PYTHONPATH=. pytest
 ```
-
-## 📁 Project Structure
-
-- `models/`: Pydantic schemas for questions and submissions.
-- `services/`:
-    - `matcher.py`: Pinecone integration and namespace-based search.
-    - `reasoner.py`: Gemini AI integration.
-- `scripts/`: Utility scripts (e.g., seeding).
-- `data/`: Static JSON data (questions).

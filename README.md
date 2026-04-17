@@ -76,7 +76,12 @@ Open `http://localhost:3000` in your browser.
 
 ---
 
+## 🚀 Future Roadmap
+- **Weighted Scoring:** Allow questions to have different weights based on importance.
+- **Anti-Plagiarism AI:** Detect and flag generic or AI-generated user answers.
+- **Voice-to-Text:** Allow users to speak their answers for a more natural experience.
+- **Recruiter Dashboard:** A UI for organizations to manage their "Ideal Culture" profiles.
+
 ## 📄 Documentation
-- [Project Specification](Project%20Specification.md)
-- [Technical Specification](Technical%20Specification.md)
-- [Model & Embedding Strategy](Model.md)
+- [Backend Documentation](backend/README.md)
+- [Frontend Documentation](web/README.md)

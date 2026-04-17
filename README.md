@@ -108,12 +108,14 @@ sequenceDiagram
 
 ### Backend (FastAPI)
 - **Vector Search:** Pinecone (Serverless) using the `multilingual-e5-large` model.
-- **Reasoning AI:** Gemini 1.5 Pro / Flash.
+- **Reasoning AI:** Gemini 3 Flash Preview (Optimized for JSON Selection).
 - **Context Isolation:** Uses 10 separate **Namespaces** in Pinecone (one for each question).
+- **Rating System:** AI-generated **1 to 5 Star Rating** for each match.
 
 ### Frontend (Next.js 14)
 - **Styling:** Tailwind CSS + shadcn/ui.
 - **State Management:** Zustand with Persistence.
+- **Content:** React Markdown for AI reasoning display.
 - **Animations:** Framer Motion.
 
 ---

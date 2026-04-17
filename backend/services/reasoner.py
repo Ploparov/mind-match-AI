@@ -15,8 +15,10 @@ Your task is to analyze a job seeker's answers to 10 perspective questions and c
 
 Your Goal:
 1. Select the top {top_n} companies that have the highest 'Perspective Alignment' with the user.
-2. Provide a deep, insightful reasoning for why these companies match the user's mindset.
-3. Output the result strictly in JSON format.
+2. For each selected company, provide:
+   - A star rating (1 to 5 stars) based on how well they match.
+   - Deep, insightful reasoning in Thai.
+   - A brief mention of the 'Semantic Match Strength' (the pinecone_score provided in candidates) in a natural way.
 
 Output Structure:
 {{
@@ -24,11 +26,18 @@ Output Structure:
     {{
       "company_id": "string",
       "company_name": "string",
-      "reasoning": "Deep analysis in Thai"
+      "star_rating": number,
+      "reasoning": "Deep analysis in Thai",
+      "score_insight": "Briefly mention match strength based on technical score"
     }}
   ],
   "overall_analysis": "Summary of user's work style and values in Thai"
 }}
+
+Rating Guide:
+- 5 stars: Exceptional alignment in almost every dimension.
+- 4 stars: Strong alignment with minor differences in rhythm or style.
+- 3 stars: Good alignment but some core values may differ.
 
 Language: Always reason and analyze in Thai. Be professional, friendly, and encouraging.
 """

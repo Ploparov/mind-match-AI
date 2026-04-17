@@ -40,10 +40,14 @@ This is the FastAPI backend for the MindMatch AI platform. It handles semantic s
 - **Dimensions:** 1024.
 - **Context Isolation:** We use **10 separate Namespaces** in Pinecone (numbered "1" to "10").
 
-### AI-Driven Selection
-Instead of a simple mathematical sort, the backend uses a two-stage approach:
+### AI-Driven Selection & Rating
+The backend uses a two-stage approach:
 1. **Candidate Retrieval:** Fetches the top-scoring companies from Pinecone across all 10 questions.
-2. **AI Selection (Gemini 1.5 Pro):** Gemini analyzes the user's detailed answers against the candidates' culture data and selects the final Top N matches, providing deep, personalized reasoning and an overall profile analysis in structured JSON.
+2. **AI Analysis (Gemini 1.5 Pro):** 
+    - **Selection:** Gemini selects the final matches from the candidates based on culture fit.
+    - **Rating:** Instead of raw scores, Gemini assigns a **1 to 5 Star Rating** to each company.
+    - **Structured Output:** Results are returned in JSON format including reasoning and match insight.
+    - **System Prompt:** The instruction logic and JSON structure for the AI are defined in `backend/services/reasoner.py` (see `SYSTEM_PROMPT`).
 
 ## 🧪 Testing
 ```bash

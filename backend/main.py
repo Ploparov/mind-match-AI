@@ -129,6 +129,3 @@ async def submit_answers(submission: Submission):
     logger.debug(f"Response payload:\n{json.dumps(response_data, indent=2, ensure_ascii=False)}")
 
     return response_data
-    )
-
-    return response_data

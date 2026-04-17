@@ -256,13 +256,32 @@ export default function Home() {
                         </div>
                         <p className="text-gray-500 font-medium text-xs">Ref ID: {match.company_id}</p>
                       </div>
-                      <h3 className="text-3xl lg:text-4xl font-black mt-2">{match.company_name}</h3>
+                      
+                      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                        <h3 className="text-3xl lg:text-4xl font-black">{match.company_name}</h3>
+                        <div className="flex gap-1">
+                          {[...Array(5)].map((_, starIdx) => (
+                            <span 
+                              key={starIdx} 
+                              className={`text-2xl ${starIdx < match.star_rating ? 'text-aiorme-yellow' : 'text-gray-800'}`}
+                            >
+                              ★
+                            </span>
+                          ))}
+                        </div>
+                      </div>
                       
                       <div className="text-gray-300 leading-relaxed text-lg border-t border-gray-800 pt-6 mt-4">
                         <ReactMarkdown remarkPlugins={[remarkGfm]}>
                           {match.reasoning}
                         </ReactMarkdown>
                       </div>
+
+                      {match.score_insight && (
+                        <div className="text-xs text-gray-600 italic mt-4">
+                          Technical Note: {match.score_insight}
+                        </div>
+                      )}
                     </div>
                   </motion.div>
                 ))}

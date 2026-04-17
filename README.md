@@ -62,6 +62,48 @@ Open `http://localhost:3000` in your browser.
 
 ---
 
+## 🧩 System Architecture
+
+### High-Level Overview
+```mermaid
+graph TD
+    User((User))
+    Web[Next.js Frontend]
+    API[FastAPI Backend]
+    Pinecone[(Pinecone Vector DB)]
+    Gemini[Gemini 1.5 Pro AI]
+
+    User <-->|Interactive UI| Web
+    Web <-->|JSON API / CORS| API
+    API <-->|Vector Search / Namespaces| Pinecone
+    API <-->|Reasoning / Analysis| Gemini
+```
+
+### Matching Sequence
+```mermaid
+sequenceDiagram
+    participant User
+    participant Frontend
+    participant Backend
+    participant Pinecone
+    participant Gemini
+
+    User->>Frontend: Answers 10 Questions
+    Frontend->>Backend: POST /api/submit (answers)
+    loop 10 Times (Per Question)
+        Backend->>Pinecone: Query Namespace (N)
+        Pinecone-->>Backend: Return Top K Matches
+    end
+    Backend->>Backend: Aggregate Scores
+    Backend->>Backend: Select Top 3 Companies
+    Backend->>Gemini: Send user answers + company info
+    Gemini-->>Backend: Return Insight (Markdown)
+    Backend-->>Frontend: Return Top 3 + AI Reasoning
+    Frontend-->>User: Display Results
+```
+
+---
+
 ## 🏗️ Architecture & Tech Stack
 
 ### Backend (FastAPI)
